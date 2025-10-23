@@ -1,0 +1,542 @@
+
+
+
+
+
+https://developer.nvidia.com/cuda-downloads?target_os=Linux
+
+
+
+
+
+
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y build-essential python3.12-venv
+
+
+
+
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt update
+sudo apt install python3.12 -y
+
+
+
+
+sudo apt install python3.12-distutils
+curl -sS https://bootstrap.pypa.io/get-pip.py | python3.12
+
+
+
+
+pip install uv
+
+
+
+
+mkdir my_llm_project
+cd my_llm_project
+
+
+
+uv venv --python 3.12
+
+source .venv/bin/activate
+
+
+
+
+
+
+uv pip install torch --torch-backend=auto
+
+uv pip install vllm
+uv pip install "sglang[all]"
+
+nvcc --version
+ls -l /usr/local/
+export CUDA_HOME=/usr/local/cuda-<your-cuda-version>ثم قم بتطبيق التغييرات عن طريق تشغي
+source ~/.bashrc أو source ~/.zshrc.
+
+
+
+uv pip install flash-attn
+
+uv pip install ninja
+# ثم حاول تثبيت flash-attn مرة أخرى
+uv pip install flash-attn --no-build-isolation
+
+
+
+
+
+
+python -c "import torch; import vllm; import sglang; import flash_attn; print('All libraries imported successfully!')"
+
+
+
+الخطوة الثانية: تعيين متغير البيئة CUDA_HOME
+الآن بعد أن عرفت المسار، يمكنك تعيين متغير البيئة. من الأفضل تعيينه بشكل دائم حتى لا تضطر إلى كتابته في كل مرة تفتح فيها طرفية جديدة.
+افتح ملف إعدادات الطرفية (Shell Configuration File):
+إذا كنت تستخدم Bash (الطرفية الافتراضية في معظم توزيعات Ubuntu)، فستقوم بتحرير ملف .bashrc.
+إذا كنت تستخدم Zsh (طرفية شائعة أخرى)، فستقوم بتحرير ملف .zshrc.
+استخدم محرر نصوص مثل nano لفتح الملف. سأستخدم nano و .bashrc في هذا المثال:
+code
+Bash
+nano ~/.bashrc
+أضف أمر export:
+اذهب إلى نهاية الملف وأضف الأسطر التالية. استخدام /usr/local/cuda هو الأفضل لأنه يعمل بغض النظر عن الإصدار المحدد.
+code
+Bash
+# Set CUDA_HOME environment variable
+export CUDA_HOME=/usr/local/cuda
+export PATH=$CUDA_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
+export CUDA_HOME=...: هذا هو السطر الذي يعيّن المتغير نفسه.
+export PATH=...: يضيف هذا السطر دليل bin الخاص بـ CUDA (الذي يحتوي على nvcc وأدوات أخرى) إلى متغير PATH الخاص بنظامك، مما يتيح لك تشغيل هذه الأوامر من أي مكان.
+export LD_LIBRARY_PATH=...: يخبر هذا السطر النظام بمكان العثور على مكتبات CUDA المشتركة (.so files) عند تشغيل التطبيقات.
+احفظ الملف وأغلقه:
+في nano، اضغط على Ctrl + X.
+سيطلب منك تأكيد الحفظ، اضغط على Y.
+اضغط على Enter لتأكيد اسم الملف.
+طبّق التغييرات:
+التغييرات التي أجريتها لن يتم تطبيقها على الطرفية الحالية إلا إذا قمت "بإعادة تحميل" الملف. قم بتشغيل الأمر التالي:
+code
+Bash
+source ~/.bashrc
+(إذا كنت تستخدم Zsh، فاستخدم source ~/.zshrc).
+الخطوة الثالثة: التحقق من أن المتغير قد تم تعيينه بنجاح
+للتحقق من أن كل شيء يعمل بشكل صحيح، يمكنك استخدام أمر echo لطباعة قيمة المتغير.
+في نفس الطرفية (أو في أي طرفية جديدة تفتحها)، اكتب:
+code
+Bash
+echo $CUDA_HOME
+يجب أن يكون الناتج هو المسار الذي قمت بتعيينه:
+code
+Code
+/usr/local/cuda
+يمكنك أيضًا التحقق من أن nvcc يعمل من أي مكان:
+code
+Bash
+which nvcc
+يجب أن يكون الناتج: /usr/local/cuda/bin/nvcc.
+بهذه الطريقة، تكون قد قمت بتعيين متغير CUDA_HOME بنجاح ودائمًا على نظام Ubuntu الخاص بك.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Skip to main content
+Temporary chat
+8,761 tokens
+
+Model
+ThinkingThoughts
+(experimental)
+Auto
+Expand to view model thoughts
+
+chevron_right
+بالتأكيد، يمكنك تثبيت vLLM و SGLang و Flash Attention على نظامك الذي يعمل بنظام Ubuntu 24 مع بطاقة RTX 5060 Ti و Python 3.12 باستخدام مدير الحزم uv. إليك دليل تفصيلي خطوة بخطوة لمساعدتك في هذه العملية.
+المتطلبات الأساسية
+قبل البدء، تأكد من أن لديك ما يلي:
+تثبيت برامج تشغيل NVIDIA: تأكد من تثبيت أحدث برامج تشغيل NVIDIA لبطاقة RTX 5060 Ti الخاصة بك لدعم CUDA.
+مجموعة أدوات CUDA: يوصى بتثبيت مجموعة أدوات NVIDIA CUDA.
+الخطوة 1: تحديث النظام وتثبيت التبعيات
+ابدأ بتحديث قائمة الحزم الخاصة بك وتثبيت الأدوات الأساسية اللازمة للبناء.
+code
+Bash
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y build-essential python3.12-venv
+الخطوة 2: تثبيت Python 3.12 و Pip
+يأتي Ubuntu 24.04 عادةً مع إصدار حديث من Python. يمكنك التحقق من الإصدار المثبت لديك باستخدام python3 --version. إذا لم يكن لديك Python 3.12، يمكنك تثبيته باستخدام PPA (أرشيف الحزم الشخصية) "deadsnakes" للحصول على أحدث إصدارات Python.[1][2]
+code
+Bash
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt update
+sudo apt install python3.12 -y
+بعد ذلك، قم بتثبيت pip لـ Python 3.12.
+code
+Bash
+sudo apt install python3.12-distutils
+curl -sS https://bootstrap.pypa.io/get-pip.py | python3.12
+الخطوة 3: تثبيت uv
+uv هو مدير حزم سريع لـ Python. يمكنك تثبيته باستخدام pip.
+code
+Bash
+pip install uv
+الخطوة 4: إعداد بيئة افتراضية باستخدام uv
+من الممارسات الجيدة دائمًا إنشاء بيئة افتراضية لمشاريعك للحفاظ على التبعيات معزولة.
+إنشاء دليل المشروع:
+code
+Bash
+mkdir my_llm_project
+cd my_llm_project
+إنشاء بيئة افتراضية باستخدام uv:
+سيقوم هذا الأمر بإنشاء بيئة افتراضية باسم .venv باستخدام Python 3.12.[3][4]
+code
+Bash
+uv venv --python 3.12
+تنشيط البيئة الافتراضية:
+code
+Bash
+source .venv/bin/activate
+يجب أن ترى الآن (.venv) قبل موجه الأوامر في الطرفية، مما يشير إلى أن البيئة الافتراضية نشطة.
+الخطوة 5: تثبيت PyTorch
+تعتمد vLLM و SGLang و Flash Attention بشكل كبير على PyTorch. نظرًا لأن لديك بطاقة RTX 5060 Ti الجديدة، فمن الأفضل تثبيت أحدث إصدار من PyTorch مع دعم CUDA المتوافق.
+استخدم uv لتثبيت PyTorch. سيقوم uv تلقائيًا باكتشاف إصدار CUDA الخاص بك وتثبيت إصدار PyTorch المتوافق.[3]
+code
+Bash
+uv pip install torch --torch-backend=auto
+الخطوة 6: تثبيت vLLM
+الآن بعد أن تم إعداد بيئتك وتثبيت PyTorch، يمكنك تثبيت vLLM. يوصي vLLM باستخدام uv للتثبيت.[3][4][5]
+code
+Bash
+uv pip install vllm
+يدعم vLLM وحدات معالجة الرسومات ذات القدرة الحاسوبية 7.0 أو أعلى، ويجب أن تكون بطاقة RTX 5060 Ti الخاصة بك متوافقة.[4]
+الخطوة 7: تثبيت SGLang
+يمكنك تثبيت SGLang باستخدام uv أيضًا. يوصى بتثبيت التبعيات "all" للحصول على الوظائف الكاملة.[6]
+code
+Bash
+uv pip install "sglang[all]"
+ملاحظة حول استكشاف الأخطاء وإصلاحها: إذا واجهت خطأ يتعلق بـ CUDA_HOME أثناء التثبيت، فتأكد من تعيين متغير البيئة بشكل صحيح.[6] يمكنك القيام بذلك عن طريق إضافة السطر التالي إلى ملف ~/.bashrc أو ~/.zshrc (استبدل <your-cuda-version> بإصدار CUDA المثبت لديك):
+code
+Bash
+export CUDA_HOME=/usr/local/cuda-<your-cuda-version>
+ثم قم بتطبيق التغييرات عن طريق تشغيل source ~/.bashrc أو source ~/.zshrc.
+الخطوة 8: تثبيت Flash Attention
+أخيرًا، قم بتثبيت Flash Attention. يتطلب FlashAttention-2 وحدات معالجة الرسومات من معمارية Ampere أو Ada أو Hopper.[7] نظرًا لأن RTX 5060 Ti تستند إلى معمارية Blackwell، فقد تحتاج إلى إصدار يدعم هذه المعمارية الجديدة.[8]
+code
+Bash
+uv pip install flash-attn
+ملاحظات هامة حول Flash Attention:
+التوافق: تأكد من أن إصدار flash-attn الذي تقوم بتثبيته متوافق مع إصدارات PyTorch و CUDA لديك.
+البناء من المصدر: إذا فشل التثبيت أعلاه، فقد تحتاج إلى بناء flash-attn من المصدر. يتطلب هذا تثبيت ninja ومجموعة أدوات CUDA الكاملة.[7]
+code
+Bash
+uv pip install ninja
+# ثم حاول تثبيت flash-attn مرة أخرى
+uv pip install flash-attn --no-build-isolation
+العجلات المبنية مسبقًا (Pre-built wheels): لتجنب الحاجة إلى التجميع، يمكنك البحث عن عجلات flash-attn مبنية مسبقًا تتوافق مع بيئتك (Python 3.12، وإصدار CUDA الخاص بك) من صفحة إصدارات FlashAttention على GitHub.[9]
+الخطوة 9: التحقق من التثبيت
+للتحقق من أن كل شيء قد تم تثبيته بشكل صحيح، يمكنك تشغيل مترجم Python والتحقق من استيراد المكتبات.
+code
+Bash
+python -c "import torch; import vllm; import sglang; import flash_attn; print('All libraries imported successfully!')"
+إذا لم تظهر أي أخطاء، فهذا يعني أنك قمت بنجاح بتثبيت vLLM و SGLang و Flash Attention على نظامك.
+لقد قمت الآن بإعداد بيئة قوية لتشغيل نماذج اللغة الكبيرة بكفاءة على بطاقة RTX 5060 Ti الخاصة بك.
+Sources
+help
+tecadmin.net
+vultr.com
+vllm.ai
+vllm.ai
+pypi.org
+scribd.com
+pypi.org
+github.com
+medium.com
+Google Search Suggestions
+Display of Search Suggestions is required when using Grounding with Google Search. Learn more
+Google logo
+Model
+ThinkingThoughts
+(experimental)
+Auto
+Expand to view model thoughts
+
+chevron_right
+بالتأكيد، سأشرح لك كيفية تعيين متغير البيئة CUDA_HOME بالتفصيل. هذه العملية تتكون من خطوتين أساسيتين:
+العثور على إصدار CUDA المثبت لديك.
+تعيين متغير البيئة CUDA_HOME بشكل دائم.
+الخطوة الأولى: تحديد إصدار ومسار تثبيت CUDA
+قبل أن تتمكن من تعيين المتغير CUDA_HOME، يجب أن تعرف المسار الدقيق الذي تم تثبيت مجموعة أدوات CUDA (CUDA Toolkit) فيه.
+الطريقة الأولى: باستخدام الأمر nvcc
+الطريقة الأكثر شيوعًا وموثوقية هي استخدام nvcc (NVIDIA CUDA Compiler)، الذي يأتي مع مجموعة أدوات CUDA.
+افتح الطرفية (Terminal).
+اكتب الأمر التالي واضغط على Enter:
+code
+Bash
+nvcc --version
+سيُظهر لك الناتج معلومات حول المترجم، بما في ذلك إصدار CUDA. ابحث عن سطر يشبه هذا: Cuda compilation tools, release 12.4. في هذا المثال، الإصدار هو 12.4.
+(هذه مجرد صورة توضيحية للناتج المتوقع)
+الطريقة الثانية: التحقق من محتويات دليل /usr/local/
+عادةً ما يتم تثبيت CUDA في دليل /usr/local/، ويتم إنشاء رابط رمزي (symbolic link) باسم cuda يشير إلى الإصدار الحالي.
+افتح الطرفية واكتب الأمر التالي لسرد محتويات الدليل:
+code
+Bash
+ls -l /usr/local/
+ابحث في الناتج عن إدخال يبدأ بـ cuda. قد ترى شيئًا مثل cuda -> cuda-12.4. هذا يعني أن الرابط الرمزي cuda يشير إلى دليل cuda-12.4.
+في كلتا الحالتين، سيكون مسار CUDA_HOME الخاص بك هو /usr/local/cuda. استخدام هذا المسار العام هو الخيار الأفضل لأنه يشير دائمًا إلى الإصدار النشط من CUDA إذا كان لديك عدة إصدارات مثبتة.
+الخطوة الثانية: تعيين متغير البيئة CUDA_HOME
+الآن بعد أن عرفت المسار، يمكنك تعيين متغير البيئة. من الأفضل تعيينه بشكل دائم حتى لا تضطر إلى كتابته في كل مرة تفتح فيها طرفية جديدة.
+افتح ملف إعدادات الطرفية (Shell Configuration File):
+إذا كنت تستخدم Bash (الطرفية الافتراضية في معظم توزيعات Ubuntu)، فستقوم بتحرير ملف .bashrc.
+إذا كنت تستخدم Zsh (طرفية شائعة أخرى)، فستقوم بتحرير ملف .zshrc.
+استخدم محرر نصوص مثل nano لفتح الملف. سأستخدم nano و .bashrc في هذا المثال:
+code
+Bash
+nano ~/.bashrc
+أضف أمر export:
+اذهب إلى نهاية الملف وأضف الأسطر التالية. استخدام /usr/local/cuda هو الأفضل لأنه يعمل بغض النظر عن الإصدار المحدد.
+code
+Bash
+# Set CUDA_HOME environment variable
+export CUDA_HOME=/usr/local/cuda
+export PATH=$CUDA_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
+export CUDA_HOME=...: هذا هو السطر الذي يعيّن المتغير نفسه.
+export PATH=...: يضيف هذا السطر دليل bin الخاص بـ CUDA (الذي يحتوي على nvcc وأدوات أخرى) إلى متغير PATH الخاص بنظامك، مما يتيح لك تشغيل هذه الأوامر من أي مكان.
+export LD_LIBRARY_PATH=...: يخبر هذا السطر النظام بمكان العثور على مكتبات CUDA المشتركة (.so files) عند تشغيل التطبيقات.
+احفظ الملف وأغلقه:
+في nano، اضغط على Ctrl + X.
+سيطلب منك تأكيد الحفظ، اضغط على Y.
+اضغط على Enter لتأكيد اسم الملف.
+طبّق التغييرات:
+التغييرات التي أجريتها لن يتم تطبيقها على الطرفية الحالية إلا إذا قمت "بإعادة تحميل" الملف. قم بتشغيل الأمر التالي:
+code
+Bash
+source ~/.bashrc
+(إذا كنت تستخدم Zsh، فاستخدم source ~/.zshrc).
+الخطوة الثالثة: التحقق من أن المتغير قد تم تعيينه بنجاح
+للتحقق من أن كل شيء يعمل بشكل صحيح، يمكنك استخدام أمر echo لطباعة قيمة المتغير.
+في نفس الطرفية (أو في أي طرفية جديدة تفتحها)، اكتب:
+code
+Bash
+echo $CUDA_HOME
+يجب أن يكون الناتج هو المسار الذي قمت بتعيينه:
+code
+Code
+/usr/local/cuda
+يمكنك أيضًا التحقق من أن nvcc يعمل من أي مكان:
+code
+Bash
+which nvcc
+يجب أن يكون الناتج: /usr/local/cuda/bin/nvcc.
+بهذه الطريقة، تكون قد قمت بتعيين متغير CUDA_HOME بنجاح ودائمًا على نظام Ubuntu الخاص بك.
+Model
+ThinkingThoughts
+(experimental)
+Auto
+Expand to view model thoughts
+
+chevron_right
+أهلاً بك. مخرجات الطرفية التي أرسلتها توضح المشكلة بشكل دقيق جداً. شكرًا لمشاركتها.
+تحليل المشكلة:
+Command 'nvcc' not found: هذا يعني أن "مجموعة أدوات NVIDIA CUDA" (NVIDIA CUDA Toolkit) غير مثبتة على نظامك. الأمر nvcc هو مترجم CUDA ويأتي كجزء أساسي من هذه المجموعة.
+ls -l /usr/local/: ناتج هذا الأمر يؤكد ذلك. لا يوجد أي مجلد باسم cuda أو cuda-12.x في هذا المسار، وهو المكان الافتراضي الذي يتم تثبيت مجموعة الأدوات فيه.
+ببساطة، أنت تحاول أن تخبر النظام بمكان وجود أدوات CUDA، ولكن هذه الأدوات لم يتم تثبيتها بعد.
+الفرق المهم:
+برنامج تشغيل NVIDIA (NVIDIA Driver): يسمح لنظام التشغيل (Ubuntu) بالتعرف على بطاقة الرسوميات RTX 5060 Ti واستخدامها. (من المحتمل أن يكون هذا الجزء مثبتًا لديك بالفعل).
+مجموعة أدوات NVIDIA CUDA (NVIDIA CUDA Toolkit): هي مجموعة من الأدوات والمكتبات التي تسمح للمطورين (ولبرامج مثل vLLM و Flash Attention) بتشغيل عمليات حسابية على وحدة معالجة الرسومات (GPU). هذا هو الجزء المفقود لديك.
+الحل: كيفية تثبيت مجموعة أدوات NVIDIA CUDA بشكل صحيح
+لتتمكن من المتابعة، يجب عليك أولاً تثبيت CUDA Toolkit. الطريقة الأفضل والموصى بها هي اتباع التعليمات الرسمية من NVIDIA.
+الخطوة الأولى: التحقق من تثبيت برنامج تشغيل NVIDIA
+قبل تثبيت Toolkit، تأكد من أن برنامج تشغيل البطاقة يعمل. افتح الطرفية واكتب:
+code
+Bash
+nvidia-smi
+إذا رأيت جدولاً يعرض معلومات حول بطاقة RTX 5060 Ti وإصدار برنامج التشغيل وإصدار CUDA، فهذا يعني أن برنامج التشغيل مثبت ويمكنك الانتقال إلى الخطوة الثانية. إذا حصلت على خطأ، فيجب عليك تثبيت برنامج التشغيل أولاً من خلال "Software & Updates" -> "Additional Drivers" في Ubuntu.
+الخطوة الثانية: تثبيت مجموعة أدوات NVIDIA CUDA
+اتبع هذه التعليمات بدقة. هذه هي الطريقة الرسمية لتثبيت CUDA 12.5 (أحدث إصدار حاليًا) على Ubuntu 24.04:
+افتح الطرفية وانسخ والصق الأوامر التالية واحدًا تلو الآخر:
+code
+Bash
+wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-ubuntu2404.pin
+sudo mv cuda-ubuntu2404.pin /etc/apt/preferences.d/cuda-repository-pin-600
+قم بتنزيل مفتاح التثبيت وإضافته:
+code
+Bash
+wget https://developer.download.nvidia.com/compute/cuda/12.5.1/local_installers/cuda-repo-ubuntu2404-12-5-local_12.5.1-555.42.06-1_amd64.deb
+sudo dpkg -i cuda-repo-ubuntu2404-12-5-local_12.5.1-555.42.06-1_amd64.deb
+أضف مفتاح المستودع إلى نظامك:
+code
+Bash
+sudo cp /var/cuda-repo-ubuntu2404-12-5-local/cuda-*-keyring.gpg /usr/share/keyrings/
+قم بتحديث قائمة الحزم الخاصة بك:
+code
+Bash
+sudo apt-get update
+وأخيراً، قم بتثبيت CUDA Toolkit:
+code
+Bash
+sudo apt-get -y install cuda-toolkit-12-5
+مهم جداً: بعد انتهاء التثبيت، قم بإعادة تشغيل جهاز الكمبيوتر الخاص بك.
+code
+Bash
+sudo reboot
+الخطوة الثالثة: التحقق من التثبيت
+بعد إعادة تشغيل الكمبيوتر، افتح الطرفية مرة أخرى وجرب الأوامر التي فشلت في المرة السابقة:
+تحقق من إصدار المترجم:
+code
+Bash
+nvcc --version
+يجب أن ترى الآن معلومات حول إصدار CUDA (على سبيل المثال, release 12.5).
+تحقق من وجود المجلد:
+code
+Bash
+ls -l /usr/local/
+يجب أن ترى الآن مجلدًا جديدًا باسم cuda-12.5 ورابطًا رمزيًا باسم cuda يشير إليه.
+الخطوة الرابعة: الآن يمكنك تعيين متغير CUDA_HOME!
+بما أن CUDA مثبت الآن في /usr/local/cuda، يمكنك المتابعة وتعيين متغير البيئة كما هو موضح في إجابتي السابقة.
+افتح ملف .bashrc:
+code
+Bash
+nano ~/.bashrc
+أضف هذه الأسطر في نهاية الملف:
+code
+Bash
+export CUDA_HOME=/usr/local/cuda
+export PATH=$CUDA_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
+احفظ الملف (Ctrl+X ثم Y ثم Enter).
+قم بتطبيق التغييرات:
+code
+Bash
+source ~/.bashrc
+تحقق من أن المتغير يعمل:
+code
+Bash
+echo $CUDA_HOME
+يجب أن يكون الناتج الآن: /usr/local/cuda.
+لقد قمت الآن بتثبيت CUDA بشكل صحيح وتعيين متغيرات البيئة اللازمة. يمكنك الآن المتابعة في تثبيت vLLM و SGLang و Flash Attention.
+19.3s
+Model
+ThinkingThoughts
+(experimental)
+Auto
+Expand to view model thoughts
+
+chevron_right
+warning
+Turn Drive on for future conversations
+
+Your work is currently not being saved and will be lost, we recommend enabling Google Drive, you will always have the option to turn on Temporary chat for conversations you do not want to save to your chat history.
+Use Arrow Up and Arrow Down to select a turn, Enter to jump to it, and Escape to return to the chat.
+Start typing a prompt
+
+Run
+Ctrl
+1
+
+
+
+
+Response ready.
+
+
+
+
+
+الخطوة الرابعة: الآن يمكنك تعيين متغير CUDA_HOME!
+بما أن CUDA مثبت الآن في /usr/local/cuda، يمكنك المتابعة وتعيين متغير البيئة كما هو موضح في إجابتي السابقة.
+افتح ملف .bashrc:
+code
+Bash
+nano ~/.bashrc
+أضف هذه الأسطر في نهاية الملف:
+code
+Bash
+export CUDA_HOME=/usr/local/cuda
+export PATH=$CUDA_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
+احفظ الملف (Ctrl+X ثم Y ثم Enter).
+قم بتطبيق التغييرات:
+code
+Bash
+source ~/.bashrc
+تحقق من أن المتغير يعمل:
+code
+Bash
+echo $CUDA_HOME
+يجب أن يكون الناتج الآن: /usr/local/cuda.
+لقد قمت الآن بتثبيت CUDA بشكل صحيح وتعيين متغيرات البيئة اللازمة. يمكنك الآن المتابعة في تثبيت vLLM و SGLang و Flash Attention.
+Model
+ThinkingThoughts
+(experimental)
+Auto
+Expand to view model thoughts
+
+chevron_right
+ممتاز! هذا المخرج من nvidia-smi هو خبر رائع ويؤكد أهم جزء:
+برنامج تشغيل بطاقة NVIDIA (Driver) مثبت ويعمل بشكل 
+
+
+
+m@m-HP-Z440-Workstation:~/Desktop/vvvc$ nvnn -v
+Command 'nvnn' not found, did you mean:
+  command 'nnn' from deb nnn (4.9-1)
+Try: sudo apt install <deb name>
+m@m-HP-Z440-Workstation:~/Desktop/vvvc$ nvcc --version
+Command 'nvcc' not found, but can be installed with:
+sudo apt install nvidia-cuda-toolkit
+m@m-HP-Z440-Workstation:~/Desktop/vvvc$ ls -l /usr/local/
+total 36
+drwxr-xr-x  2 root root 4096 Oct 23 02:27 bin
+lrwxrwxrwx  1 root root   22 Oct 23 02:27 cuda -> /etc/alternatives/cuda
+lrwxrwxrwx  1 root root   25 Oct 23 02:27 cuda-12 -> /etc/alternatives/cuda-12
+drwxr-xr-x 15 root root 4096 Oct 23 02:27 cuda-12.5
+drwxr-xr-x  2 root root 4096 Aug  5 19:48 etc
+drwxr-xr-x  2 root root 4096 Aug  5 19:48 games
+drwxr-xr-x  2 root root 4096 Aug  5 19:48 include
+drwxr-xr-x  4 root root 4096 Sep 26 07:48 lib
+lrwxrwxrwx  1 root root    9 Aug  5 19:48 man -> share/man
+drwxr-xr-x  2 root root 4096 Aug  5 19:48 sbin
+drwxr-xr-x  7 root root 4096 Aug  5 19:51 share
+drwxr-xr-x  2 root root 4096 Aug  5 19:48 src
+m@m-HP-Z440-Workstation:~/Desktop/vvvc$ nano ~/.bashrc
+m@m-HP-Z440-Workstation:~/Desktop/vvvc$ source ~/.bashrc
+m@m-HP-Z440-Workstation:~/Desktop/vvvc$ echo $CUDA_HOME
+/usr/local/cuda
+m@m-HP-Z440-Workstation:~/Desktop/vvvc$ nvcc --version
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2024 NVIDIA Corporation
+Built on Thu_Jun__6_02:18:23_PDT_2024
+Cuda compilation tools, release 12.5, V12.5.82
+Build cuda_12.5.r12.5/compiler.34385749_0
+m@m-HP-Z440-Workstation:~/Desktop/vvvc$ 
+
+
+
+
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+uv venv my-llm-env
+source my-llm-env/bin/activate
+
+
+
+uv pip install vllm
+uv pip install "sglang[all]"
+uv pip install flash-attn --no-build-isolation
